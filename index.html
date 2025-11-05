@@ -1,0 +1,560 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hebrew Numerology Calculator</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        .header {
+            text-align: center;
+            color: white;
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            justify-content: center;
+        }
+
+        .tab-button {
+            background: rgba(255, 255, 255, 0.2);
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 10px;
+            transition: all 0.3s;
+        }
+
+        .tab-button:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+
+        .tab-button.active {
+            background: white;
+            color: #667eea;
+        }
+
+        .tab-content {
+            display: none;
+        }
+
+        .tab-content.active {
+            display: block;
+        }
+
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+            margin-bottom: 20px;
+        }
+
+        .calculator-section {
+            margin-bottom: 30px;
+        }
+
+        .input-group {
+            margin-bottom: 20px;
+        }
+
+        .input-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #333;
+        }
+
+        .input-group input, .input-group textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        .input-group input:focus, .input-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .btn {
+            background: #667eea;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .btn:hover {
+            background: #5568d3;
+        }
+
+        .result {
+            background: #f5f5f5;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 20px;
+        }
+
+        .word-list {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        .word-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+        }
+
+        .word-card .hebrew {
+            font-size: 2em;
+            margin-bottom: 10px;
+        }
+
+        .word-card .value {
+            font-size: 1.5em;
+            font-weight: bold;
+        }
+
+        .word-card .meaning {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-top: 5px;
+        }
+
+        .status-update {
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .status-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .status-author {
+            font-weight: 600;
+            color: #667eea;
+        }
+
+        .status-message {
+            font-size: 1.1em;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+
+        .status-meta {
+            display: flex;
+            gap: 20px;
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .comment {
+            background: #f9f9f9;
+            padding: 10px 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 3px solid #667eea;
+        }
+
+        .comment-author {
+            font-weight: 600;
+            color: #667eea;
+            margin-bottom: 5px;
+        }
+
+        .like-btn {
+            background: none;
+            border: none;
+            color: #667eea;
+            cursor: pointer;
+            font-size: 16px;
+        }
+
+        .like-btn:hover {
+            color: #5568d3;
+        }
+
+        .sign-in-form {
+            max-width: 500px;
+            margin: 0 auto;
+        }
+
+        .error {
+            color: #e74c3c;
+            margin-top: 10px;
+        }
+
+        .success {
+            color: #27ae60;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Hebrew Numerology (Gematria)</h1>
+            <p>Explore the mystical values of Hebrew words</p>
+        </div>
+
+        <div class="tabs">
+            <button class="tab-button active" onclick="switchTab('calculator')">Calculator</button>
+            <button class="tab-button" onclick="switchTab('forum')">Forum</button>
+        </div>
+
+        <div id="calculator" class="tab-content active">
+            <div class="card">
+                <h2>Calculate Gematria Value</h2>
+                <div class="input-group">
+                    <label for="hebrewInput">Enter Hebrew Word:</label>
+                    <input type="text" id="hebrewInput" placeholder="אלהים">
+                </div>
+                <button class="btn" onclick="calculateCustom()">Calculate</button>
+                <div id="customResult"></div>
+            </div>
+
+            <div class="card">
+                <h2>Common Hebrew Words</h2>
+                <div class="word-list" id="wordList"></div>
+            </div>
+        </div>
+
+        <div id="forum" class="tab-content">
+            <div class="card sign-in-form" id="signInCard">
+                <h2>Sign In to Forum</h2>
+                <div class="input-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" placeholder="YourUsername">
+                </div>
+                <div class="input-group">
+                    <label for="email">Email (Gmail only):</label>
+                    <input type="email" id="email" placeholder="username@gmail.com">
+                </div>
+                <div class="input-group">
+                    <label for="favoriteNumber">Favorite Number (optional):</label>
+                    <input type="number" id="favoriteNumber" placeholder="777">
+                </div>
+                <button class="btn" onclick="signIn()">Sign In</button>
+                <div id="signInMessage"></div>
+            </div>
+
+            <div class="card" id="forumContent" style="display: none;">
+                <h2>Post Status Update</h2>
+                <div class="input-group">
+                    <label for="statusMessage">Message (max 140 characters):</label>
+                    <textarea id="statusMessage" rows="3" maxlength="140" placeholder="Share your numerology insight..."></textarea>
+                    <small id="charCount">0/140</small>
+                </div>
+                <div class="input-group">
+                    <label for="statusHebrew">Hebrew Word (optional):</label>
+                    <input type="text" id="statusHebrew" placeholder="אלהים">
+                </div>
+                <button class="btn" onclick="postStatus()">Post Update</button>
+                <div id="postMessage"></div>
+            </div>
+
+            <div id="statusUpdates"></div>
+        </div>
+    </div>
+
+    <script>
+        // Hebrew letter values
+        const letterValues = {
+            'א': 1, 'ב': 2, 'ג': 3, 'ד': 4, 'ה': 5,
+            'ו': 6, 'ז': 7, 'ח': 8, 'ט': 9, 'י': 10,
+            'כ': 20, 'ך': 20, 'ל': 30, 'מ': 40, 'ם': 40,
+            'נ': 50, 'ן': 50, 'ס': 60, 'ע': 70, 'פ': 80,
+            'ף': 80, 'צ': 90, 'ץ': 90, 'ק': 100, 'ר': 200,
+            'ש': 300, 'ת': 400
+        };
+
+        // Common Hebrew words
+        const commonWords = [
+            { hebrew: 'אלהים', meaning: 'Elohim (God)' },
+            { hebrew: 'יהוה', meaning: 'YHWH (LORD)' },
+            { hebrew: 'תורה', meaning: 'Torah (Law)' },
+            { hebrew: 'שלום', meaning: 'Shalom (Peace)' },
+            { hebrew: 'אהבה', meaning: 'Ahava (Love)' },
+            { hebrew: 'חכמה', meaning: 'Chochmah (Wisdom)' },
+            { hebrew: 'ברכה', meaning: 'Beracha (Blessing)' },
+            { hebrew: 'ישראל', meaning: 'Israel' }
+        ];
+
+        // Forum data
+        let currentUser = null;
+        let users = [];
+        let statusUpdates = [];
+        let nextUserId = 1;
+        let nextUpdateId = 1;
+        let nextCommentId = 1;
+
+        function calculateGematria(word) {
+            return word.split('').reduce((sum, char) => sum + (letterValues[char] || 0), 0);
+        }
+
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(tab => {
+                tab.classList.remove('active');
+            });
+            document.querySelectorAll('.tab-button').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            document.getElementById(tabName).classList.add('active');
+            event.target.classList.add('active');
+        }
+
+        function calculateCustom() {
+            const input = document.getElementById('hebrewInput').value;
+            const value = calculateGematria(input);
+            const resultDiv = document.getElementById('customResult');
+
+            if (input) {
+                resultDiv.innerHTML = `
+                    <div class="result">
+                        <h3>Result</h3>
+                        <p style="font-size: 2em; margin: 10px 0;">${input}</p>
+                        <p style="font-size: 1.5em; color: #667eea; font-weight: bold;">= ${value}</p>
+                    </div>
+                `;
+            } else {
+                resultDiv.innerHTML = '<p class="error">Please enter a Hebrew word</p>';
+            }
+        }
+
+        function displayCommonWords() {
+            const wordListDiv = document.getElementById('wordList');
+            wordListDiv.innerHTML = commonWords.map(word => {
+                const value = calculateGematria(word.hebrew);
+                return `
+                    <div class="word-card">
+                        <div class="hebrew">${word.hebrew}</div>
+                        <div class="value">${value}</div>
+                        <div class="meaning">${word.meaning}</div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function signIn() {
+            const username = document.getElementById('username').value;
+            const email = document.getElementById('email').value;
+            const favoriteNumber = document.getElementById('favoriteNumber').value;
+            const messageDiv = document.getElementById('signInMessage');
+
+            if (!username || !email) {
+                messageDiv.innerHTML = '<p class="error">Please enter username and email</p>';
+                return;
+            }
+
+            if (!email.match(/^[a-zA-Z0-9._%+-]+@gmail\.com$/)) {
+                messageDiv.innerHTML = '<p class="error">Must use a Gmail address (e.g., username@gmail.com)</p>';
+                return;
+            }
+
+            currentUser = {
+                id: nextUserId++,
+                username: username,
+                email: email,
+                favoriteNumber: favoriteNumber ? parseInt(favoriteNumber) : null
+            };
+
+            users.push(currentUser);
+            messageDiv.innerHTML = `<p class="success">✓ Successfully signed in as @${username}</p>`;
+
+            setTimeout(() => {
+                document.getElementById('signInCard').style.display = 'none';
+                document.getElementById('forumContent').style.display = 'block';
+                loadDemoData();
+                displayAllUpdates();
+            }, 1000);
+        }
+
+        function postStatus() {
+            if (!currentUser) return;
+
+            const message = document.getElementById('statusMessage').value;
+            const hebrewWord = document.getElementById('statusHebrew').value;
+            const messageDiv = document.getElementById('postMessage');
+
+            if (!message) {
+                messageDiv.innerHTML = '<p class="error">Please enter a message</p>';
+                return;
+            }
+
+            if (message.length > 140) {
+                messageDiv.innerHTML = '<p class="error">Message must be 140 characters or less</p>';
+                return;
+            }
+
+            const numerologyNumber = hebrewWord ? calculateGematria(hebrewWord) : 0;
+
+            const update = {
+                id: nextUpdateId++,
+                author: currentUser,
+                message: message,
+                numerologyNumber: numerologyNumber,
+                hebrewWord: hebrewWord,
+                timestamp: Date.now(),
+                comments: [],
+                likes: []
+            };
+
+            statusUpdates.unshift(update);
+            document.getElementById('statusMessage').value = '';
+            document.getElementById('statusHebrew').value = '';
+            messageDiv.innerHTML = '<p class="success">✓ Status posted successfully!</p>';
+
+            setTimeout(() => {
+                messageDiv.innerHTML = '';
+            }, 2000);
+
+            displayAllUpdates();
+        }
+
+        function likeUpdate(updateId) {
+            if (!currentUser) return;
+
+            const update = statusUpdates.find(u => u.id === updateId);
+            if (update && !update.likes.find(u => u.id === currentUser.id)) {
+                update.likes.push(currentUser);
+                displayAllUpdates();
+            }
+        }
+
+        function displayAllUpdates() {
+            const container = document.getElementById('statusUpdates');
+
+            if (statusUpdates.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            container.innerHTML = statusUpdates.map(update => `
+                <div class="status-update">
+                    <div class="status-header">
+                        <div class="status-author">@${update.author.username}</div>
+                        <div>${new Date(update.timestamp).toLocaleString()}</div>
+                    </div>
+                    <div class="status-message">${update.message}</div>
+                    ${update.hebrewWord ? `<div style="margin: 10px 0;"><strong>Hebrew Word:</strong> ${update.hebrewWord}</div>` : ''}
+                    <div style="margin: 10px 0;"><strong>Numerology Value:</strong> ${update.numerologyNumber}</div>
+                    <div class="status-meta">
+                        <button class="like-btn" onclick="likeUpdate(${update.id})">
+                            ❤️ ${update.likes.length} Likes
+                        </button>
+                        <span>💬 ${update.comments.length} Comments</span>
+                    </div>
+                    ${update.comments.length > 0 ? `
+                        <div style="margin-top: 15px;">
+                            ${update.comments.map(comment => `
+                                <div class="comment">
+                                    <div class="comment-author">@${comment.author.username}</div>
+                                    <div>${comment.content}</div>
+                                    ${comment.numerologyValue ? `<div style="font-size: 0.9em; color: #666;">Gematria value: ${comment.numerologyValue}</div>` : ''}
+                                </div>
+                            `).join('')}
+                        </div>
+                    ` : ''}
+                </div>
+            `).join('');
+        }
+
+        function loadDemoData() {
+            const demoUsers = [
+                { id: nextUserId++, username: 'Sarah_777', email: 'sarah@gmail.com', favoriteNumber: 777 },
+                { id: nextUserId++, username: 'DavidTheSeeker', email: 'david@gmail.com', favoriteNumber: 26 },
+                { id: nextUserId++, username: 'RachelLight', email: 'rachel@gmail.com', favoriteNumber: 13 },
+                { id: nextUserId++, username: 'Moses_613', email: 'moses@gmail.com', favoriteNumber: 613 }
+            ];
+
+            users.push(...demoUsers);
+
+            const updates = [
+                { author: demoUsers[1], message: 'The Tetragrammaton יהוה equals 26!', hebrew: 'יהוה' },
+                { author: demoUsers[2], message: 'Love אהבה equals 13 in Gematria!', hebrew: 'אהבה' },
+                { author: demoUsers[0], message: '777 is the number of perfection!', hebrew: '' },
+                { author: demoUsers[3], message: '613 mitzvot in the Torah!', hebrew: 'תורה' }
+            ];
+
+            updates.forEach(u => {
+                const update = {
+                    id: nextUpdateId++,
+                    author: u.author,
+                    message: u.message,
+                    numerologyNumber: u.hebrew ? calculateGematria(u.hebrew) : parseInt(u.message.match(/\d+/)?.[0] || 0),
+                    hebrewWord: u.hebrew,
+                    timestamp: Date.now() - Math.random() * 86400000,
+                    comments: [],
+                    likes: []
+                };
+                statusUpdates.push(update);
+            });
+
+            // Add some comments
+            statusUpdates[0].comments.push(
+                { id: nextCommentId++, author: demoUsers[2], content: '26 is 2x13, connecting to love!', numerologyValue: null },
+                { id: nextCommentId++, author: demoUsers[0], content: 'Divine unity!', numerologyValue: calculateGematria('אחד') }
+            );
+
+            statusUpdates[0].likes.push(demoUsers[2], demoUsers[0]);
+            statusUpdates[1].likes.push(demoUsers[1]);
+        }
+
+        // Character counter
+        document.addEventListener('DOMContentLoaded', () => {
+            displayCommonWords();
+
+            const statusMessage = document.getElementById('statusMessage');
+            if (statusMessage) {
+                statusMessage.addEventListener('input', (e) => {
+                    document.getElementById('charCount').textContent = `${e.target.value.length}/140`;
+                });
+            }
+        });
+    </script>
+</body>
+</html>
